@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quantity and Slope Calculation</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(to right, #7ba2c7, #718eab);
+            color: #343a40;
+        }
+        .container {
+            text-align: center;
+            background: rgb(150, 231, 255);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+        label {
+            display: block;
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #495057;
+        }
+        input, select, button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px;
+            font-size: 1.1em;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: rgb(78, 214, 255);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        select {
+            appearance: none;
+            background: white;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%232c3e50" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+        .sprinkler-section {
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .sprinkler-section img {
+            width: 100%;
+            max-width: 150px;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="page1">
+        <h1>Select Sprinkler Type</h1>
+        <div class="sprinkler-section" onclick="selectSprinkler('Micro Sprinkler')">
+            <img src="MicroSprinkler.jpg" alt="Micro Sprinkler">
+            <label>Micro Sprinkler</label>
+        </div>
+        <div class="sprinkler-section" onclick="selectSprinkler('Mini Sprinkler')">
+            <img src="MiniSprinkler.webp" alt="Mini Sprinkler">
+            <label>Mini Sprinkler</label>
+        </div>
+        <div class="sprinkler-section" onclick="selectSprinkler('Macro Sprinkler')">
+            <img src="MacroSprinkler.jpg" alt="Macro Sprinkler">
+            <label>Macro Sprinkler</label>
+        </div>
+    </div>
+
+    <div class="container" id="page2" style="display: none;">
+        <h1>Water Quantity Selection</h1>
+        <label for="waterQuantity">Select Water Quantity:</label>
+        <select id="waterQuantity" onchange="handleSelection()">
+            <option value="">--Select--</option>
+            <option value="20k-24k">20k-24k</option>
+            <option value="17k-20k">17k-20k</option>
+            <option value="14k-17k">14k-17k</option>
+            <option value="10k-14k">10k-14k</option>
+            <option value="less than 10k">Less than 10k</option>
+        </select>
+    </div>
+
+    <div class="container" id="page3" style="display: none;">
+        <button onclick="viewSketch()">View Sketch</button>
+    </div>
+
+    <script>
+        function selectSprinkler(type) {
+            localStorage.setItem("selectedSprinklerType", type);
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'block';
+        }
+
+        function handleSelection() {
+            const dropdown = document.getElementById("waterQuantity");
+            const selectedValue = dropdown.value;
+            if (selectedValue) {
+                localStorage.setItem("selectedWaterQuantity", selectedValue);
+                document.getElementById('page2').style.display = 'none';
+                document.getElementById('page3').style.display = 'block';
+            }
+        }
+
+        function viewSketch() {
+            const selectedSprinklerType = localStorage.getItem("selectedSprinklerType");
+            const selectedWaterQuantity = localStorage.getItem("selectedWaterQuantity");
+            let pdfPath = "";
+
+            if (selectedSprinklerType === "Micro Sprinkler") {
+                switch (selectedWaterQuantity) {
+                    case "20k-24k":
+                        pdfPath = "PDF1.pdf";
+                        break;
+                    case "17k-20k":
+                        pdfPath = "PDF2.pdf";
+                        break;
+                    case "14k-17k":
+                        pdfPath = "PDF3.pdf";
+                        break;
+                    case "10k-14k":
+                        pdfPath = "PDF4.pdf";
+                        break;
+                    case "less than 10k":
+                        pdfPath = "PDF5.pdf";
+                        break;
+                    default:
+                        alert("Invalid water quantity selected.");
+                        return;
+                }
+            } else if (selectedSprinklerType === "Mini Sprinkler") {
+                switch (selectedWaterQuantity) {
+                    case "20k-24k":
+                        pdfPath = "PDF6.pdf";
+                        break;
+                    case "17k-20k":
+                        pdfPath = "PDF7.pdf";
+                        break;
+                    case "14k-17k":
+                        pdfPath = "PDF8.pdf";
+                        break;
+                    case "10k-14k":
+                        pdfPath = "PDF9.pdf";
+                        break;
+                    case "less than 10k":
+                        pdfPath = "PDF10.pdf";
+                        break;
+                    default:
+                        alert("Invalid water quantity selected.");
+                        return;
+                }
+            } else if (selectedSprinklerType === "Macro Sprinkler") {
+                switch (selectedWaterQuantity) {
+                    case "20k-24k":
+                        pdfPath = "PDF11.pdf";
+                        break;
+                    case "17k-20k":
+                        pdfPath = "PDF12.pdf";
+                        break;
+                    case "14k-17k":
+                        pdfPath = "PDF13.pdf";
+                        break;
+                    case "10k-14k":
+                        pdfPath = "PDF14.pdf";
+                        break;
+                    case "less than 10k":
+                    alert("Less Water quantity For this Sprinkler type , Can't be done");
+                    break;
+                    default:
+                        alert("Invalid water quantity selected.");
+                        return;
+                }
+            } else {
+                alert("Invalid sprinkler type selected.");
+                return;
+            }
+
+            if (pdfPath) {
+                window.open(pdfPath, '_blank');
+            } else {
+                alert("Error: Invalid selection.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quantity and Slope Calculation</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(to right, #7ba2c7, #718eab);
+            color: #343a40;
+        }
+        .container {
+            text-align: center;
+            background: rgb(150, 231, 255);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+        label {
+            display: block;
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #495057;
+        }
+        input, select, button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px;
+            font-size: 1.1em;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: rgb(78, 214, 255);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        select {
+            appearance: none;
+            background: white;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%232c3e50" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="page1">
+        <h1>Water Quantity Selection</h1>
+        <label for="waterQuantity">Select Water Quantity:</label>
+        <select id="waterQuantity" onchange="handleSelection()">
+            <option value="">--Select--</option>
+            <option value="20k-24k">20k-24k</option>
+            <option value="17k-20k">17k-20k</option>
+            <option value="14k-17k">14k-17k</option>
+            <option value="10k-14k">10k-14k</option>
+            <option value="6k-10k">6k-10k</option>
+            <option value="less than 6k">Less than 6k</option>
+        </select>
+    </div>
+
+    <div class="container" id="page2" style="display: none;">
+        <h1>Slope Calculation</h1>
+        <label for="highestHeight">Highest Height:</label>
+        <input type="number" id="highestHeight" step="0.01">
+
+        <label for="lowestHeight">Lowest Height:</label>
+        <input type="number" id="lowestHeight" step="0.01">
+
+        <label for="distance">Distance:</label>
+        <input type="number" id="distance" step="0.01">
+
+        <button onclick="calculateSlope()">View Sketch</button>
+    </div>
+
+    <script>
+        function handleSelection() {
+            const dropdown = document.getElementById("waterQuantity");
+            const selectedValue = dropdown.value;
+            if (selectedValue) {
+                localStorage.setItem("selectedWaterQuantity", selectedValue);
+                document.getElementById('page1').style.display = 'none';
+                document.getElementById('page2').style.display = 'block';
+            }
+        }
+
+        function calculateSlope() {
+            const selectedWaterQuantity = localStorage.getItem("selectedWaterQuantity");
+            const highestHeight = parseFloat(document.getElementById("highestHeight").value);
+            const lowestHeight = parseFloat(document.getElementById("lowestHeight").value);
+            const distance = parseFloat(document.getElementById("distance").value);
+
+            if (isNaN(highestHeight) || isNaN(lowestHeight) || isNaN(distance) || distance === 0) {
+                alert("Please enter valid values for heights and distance.");
+                return;
+            }
+
+            const slope = (highestHeight - lowestHeight) / distance;
+            console.log("Slope:", slope);
+
+            let pdfPath = "";
+
+            switch (selectedWaterQuantity) {
+                case "20k-24k":
+                    if (slope <= 0.012) pdfPath = "PDFd1.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd2.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd3.pdf";
+                    else pdfPath = "PDFd4.pdf";
+                    break;
+                case "17k-20k":
+                    if (slope <= 0.012) pdfPath = "PDFd5.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd6.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd7.pdf";
+                    else pdfPath = "PDFd8.pdf";
+                    break;
+                case "14k-17k":
+                    if (slope <= 0.012) pdfPath = "PDFd9.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd10.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd11.pdf";
+                    else pdfPath = "PDFd12.pdf";
+                    break;
+                case "10k-14k":
+                    if (slope <= 0.012) pdfPath = "PDFd1.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd2.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd5.pdf";
+                    else pdfPath = "PDFd6.pdf";
+                    break;
+                case "6k-10k":
+                    if (slope <= 0.012) pdfPath = "PDFd5.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd6.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd7.pdf";
+                    else pdfPath = "PDFd8.pdf";
+                    break;
+                case "less than 6k":
+                    if (slope <= 0.012) pdfPath = "PDFd9.pdf";
+                    else if (slope <= 0.018) pdfPath = "PDFd10.pdf";
+                    else if (slope <= 0.025) pdfPath = "PDFd11.pdf";
+                    else pdfPath = "PDFd12.pdf";
+                    break;
+                default:
+                    alert("Invalid water quantity selected.");
+                    return;
+            }
+
+            if (pdfPath) {
+                window.open(pdfPath, '_blank');
+            } else {
+                alert("Error: Invalid slope value.");
+            }
+        }
+    </script>
+</body>
+</html>

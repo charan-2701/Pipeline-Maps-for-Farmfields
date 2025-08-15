@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainable Farming</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('https://www.transparenttextures.com/patterns/asfalt-light.png') repeat;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        .main-content, .about-content {
+            width: 70%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .user-info {
+            width: 25%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 20px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        .toggle-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+        }
+        .toggle-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            margin: 0 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, color 0.3s;
+            background-color: #3498db;
+            color: white;
+        }
+        .toggle-buttons button.active {
+            background-color: #2ecc71;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .section img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .section p {
+            line-height: 1.6;
+        }
+        .section ul {
+            margin: 10px 0;
+        }
+        .section ul li {
+            margin-bottom: 5px;
+        }
+        .user-info form {
+            display: flex;
+            flex-direction: column;
+        }
+        .user-info input {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .user-info button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .creators {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .creator {
+            width: 45%;
+            margin: 2.5%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .creator img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+        .creator h3 {
+            margin: 5px 0;
+        }
+        .section button {
+            font-size: 1.5em; /* Increase font size */
+            padding: 15px 30px; /* Increase padding */
+            background-color: #3498db; /* Ensure background color */
+            color: white; /* Ensure text color */
+            border: none; /* Remove border */
+            border-radius: 5px; /* Add border radius */
+            cursor: pointer; /* Add cursor pointer */
+            transition: background-color 0.3s; /* Add transition for background color */
+        }
+        .section button:hover {
+            background-color: #2980b9; /* Change background color on hover */
+        }
+    </style>
+    <script>
+        function toggleSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function toggleButton(buttonId) {
+            document.querySelectorAll('.toggle-buttons button').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.getElementById(buttonId).classList.add('active');
+        }
+
+        function saveUserInfo() {
+            alert('User information saved!');
+        }
+
+        function openFile1() {
+            window.location.href = 'dripmid.html';
+        }
+        function openFile2() {
+            window.location.href = 'sprinklermid.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <h1>Sustainable Farming</h1>
+            <div class="toggle-buttons">
+                <button id="sprinkler-btn" onclick="toggleSection('sprinkler-section'); toggleButton('sprinkler-btn')">Sprinkler Irrigation</button>
+                <button id="drip-btn" onclick="toggleSection('drip-section'); toggleButton('drip-btn')">Drip Irrigation</button>
+                <button id="about-btn" onclick="toggleSection('about-section'); toggleButton('about-btn')">About Us</button>
+            </div>
+            <div id="sprinkler-section" class="section active">
+                <h2>Sprinkler Irrigation</h2>
+                <img src="MicroIrrigation.jpg" alt="Sprinkler Irrigation">
+                <p>Sprinkler irrigation mimics natural rainfall by distributing water through a network of pipes and spray nozzles. It's particularly effective for larger areas and can be designed to cover specific crops or entire fields.</p>
+                <p>Benefits of sprinkler irrigation include:</p>
+                <ul>
+                    <li>Efficient water usage over large areas</li>
+                    <li>Improved crop yields with uniform water distribution</li>
+                    <li>Automation potential with timers and sensors</li>
+                </ul>
+                <p>However, it's important to consider:</p>
+                <ul>
+                    <li>Potential water loss due to evaporation and wind</li>
+                    <li>Initial setup and maintenance costs</li>
+                </ul>
+                <button onclick="openFile2()">Irrigate...</button>
+            </div>
+            <div id="drip-section" class="section">
+                <h2>Drip Irrigation</h2>
+                <img src="DripIrrigationImage.jpg" alt="Drip Irrigation">
+                <p>Drip irrigation delivers water directly to the root zone of plants through a system of tubes, pipes, and emitters. This method reduces water wastage by minimizing evaporation and runoff.</p>
+                <p>Benefits of drip irrigation include:</p>
+                <ul>
+                    <li>Precise water delivery to the plant roots</li>
+                    <li>Reduction in water wastage and increased efficiency</li>
+                    <li>Improved soil health and reduced weed growth</li>
+                </ul>
+                <p>Considerations for drip irrigation include:</p>
+                <ul>
+                    <li>Higher initial setup cost</li>
+                    <li>Regular maintenance to prevent clogging</li>
+                </ul>
+                <button onclick="openFile1()">Irrigate...</button>
+            </div>
+            <div id="about-section" class="section">
+                <h2>About Us</h2>
+                <div class="creators">
+                    <div class="creator">
+                        <img src="Charan.jpg" alt="Creator Image">
+                        <h3>CHARAN CN</h3>
+                        <p>USN:1DT22CG008</p>
+                    </div>
+                    <div class="creator">
+                        <img src="Keerthana.jpg" alt="Creator Image">
+                        <h3>Keerthana B</h>
+                        <p>USN:1DT22CG020</p>
+                    </div>
+                    <div class="creator">
+                        <img src="Roshni.jpg" alt="Creator Image">
+                        <h3>Roshni Sagar</h3>
+                        <p>USN:1DT22CG033</p>
+                    </div>
+                    <div class="creator">
+                        <img src="Yeshu.jpg" alt="Creator Image">
+                        <h3>Yeshashwini M</h3>
+                        <p>USN:1DT22CG049</p>
+                    </div>
+                    <div class="creator">
+                        <img src="Rakshith.jpg" alt="Creator Image">
+                        <h3>J RAKSHITH RAM GOURAV</h3>
+                        <p>USN:1DT23CG403</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="user-info">
+            <h2>User Info</h2>
+            <form onsubmit="saveUserInfo(); return false;">
+                <input type="text" placeholder="Name" required>
+                <input type="email" placeholder="Email" required>
+                <input type="text" placeholder="Location">
+                <button type="submit">Save Info</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

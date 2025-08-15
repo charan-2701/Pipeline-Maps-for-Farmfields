@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Google Map with Mode Selection and Length Calculation</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden; /* Prevent scrolling */
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+    #mapTypeContainer {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      width: 180px; /* Increased width */
+    }
+    #mapTypeLabel {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .mapTypeOption {
+      display: flex;
+      align-items: center;
+      padding: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .mapTypeOption:hover {
+      background-color: #f0f0f0;
+    }
+    .mapTypeOption img {
+      width: 25px; /* Increased size */
+      height: 25px;
+      margin-right: 10px;
+    }
+    #infoBox {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 5;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      max-width: 300px;
+    }
+    #lineDrawingControl {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: white;
+      padding: 25px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="mapTypeContainer">
+    <label id="mapTypeLabel">Select Map Type:</label>
+    <div class="mapTypeOption" onclick="changeMapType('roadmap')">
+      <img src="https://maps.gstatic.com/mapfiles/api-3/images/mapcnt6.png" alt="Roadmap"> Roadmap
+    </div>
+    <div class="mapTypeOption" onclick="changeMapType('satellite')">
+      <img src="https://maps.gstatic.com/mapfiles/api-3/images/mapcnt6.png" alt="Satellite"> Satellite
+    </div>
+    <div class="mapTypeOption" onclick="changeMapType('hybrid')">
+      <img src="https://maps.gstatic.com/mapfiles/api-3/images/mapcnt6.png" alt="Hybrid"> Hybrid
+    </div>
+    <div class="mapTypeOption" onclick="changeMapType('terrain')">
+      <img src="https://maps.gstatic.com/mapfiles/api-3/images/mapcnt6.png" alt="Terrain"> Terrain
+    </div>
+  </div>
+  <div id="lineDrawingControl">
+    <button onclick="toggleLineDrawing()">Distance Calculator</button>
+    <br>
+    <button onclick="Altitude()">Altitude Calculator</button>
+    <br>
+    <button onclick="openFile()">Pipeline Sketch</button>
+  </div>
+  <div id="map"></div>
+  <div id="infoBox"></div>
+  <script>
+    let map;
+    let drawingManager;
+    let selectedShape;
+    let lineDrawingManager;
+    let currentLine;
+    let infoBox = document.getElementById('infoBox');
+    let gridLines = [];
+    let gridLabels = [];
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: {lat: 0, lng: 0}, // Default center
+        zoom: 2, // Default zoom level
+        mapTypeId: 'hybrid' // Default to hybrid mode
+      });
+
+      drawingManager = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYGON,
+        drawingControl: true,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: [google.maps.drawing.OverlayType.POLYGON]
+        },
+        polygonOptions: {
+          editable: true,
+          draggable: true
+        }
+      });
+      drawingManager.setMap(map);
+
+      lineDrawingManager = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYLINE,
+        drawingControl: false,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: [google.maps.drawing.OverlayType.POLYLINE]
+        },
+        polylineOptions: {
+          editable: true,
+          draggable: true,
+          strokeColor: '#FF0000',
+          strokeOpacity: 0.8,
+          strokeWeight: 2
+        }
+      });
+
+      google.maps.event.addListener(lineDrawingManager, 'overlaycomplete', function(event) {
+        if (event.type == google.maps.drawing.OverlayType.POLYLINE) {
+          if (currentLine) {
+            currentLine.setMap(null);
+          }
+          currentLine = event.overlay;
+          displayLength(currentLine);
+          google.maps.event.addListener(currentLine.getPath(), 'set_at', function() {
+            displayLength(currentLine);
+          });
+          google.maps.event.addListener(currentLine.getPath(), 'insert_at', function() {
+            displayLength(currentLine);
+          });
+        }
+      });
+
+      google.maps.event.addListener(drawingManager, 'overlaycomplete', function(event) {
+        if (event.type == google.maps.drawing.OverlayType.POLYGON) {
+          if (selectedShape) {
+            selectedShape.setMap(null);
+          }
+          clearGridLines();
+          clearGridLabels();
+          selectedShape = event.overlay;
+          selectedShape.setEditable(true);
+          displayArea(selectedShape);
+          drawGridLines(selectedShape);
+          google.maps.event.addListener(selectedShape.getPath(), 'set_at', function() {
+            clearGridLines();
+            clearGridLabels();
+            displayArea(selectedShape);
+            drawGridLines(selectedShape);
+          });
+          google.maps.event.addListener(selectedShape.getPath(), 'insert_at', function() {
+            clearGridLines();
+            clearGridLabels();
+            displayArea(selectedShape);
+            drawGridLines(selectedShape);
+          });
+        }
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+          clearPolygon();
+          clearLine();
+        }
+      });
+    }
+
+    function changeMapType(mapTypeId) {
+      map.setMapTypeId(mapTypeId);
+    }
+
+    function openFile() {
+        window.location.href = 'dripend.html';
+    }
+    function toggleLineDrawing() {
+      if (lineDrawingManager.getMap()) {
+        lineDrawingManager.setMap(null);
+      } else {
+        lineDrawingManager.setMap(map);
+      }
+    }
+
+    function clearPolygon() {
+      if (selectedShape) {
+        selectedShape.setMap(null);
+        selectedShape = null;
+        clearGridLines();
+        clearGridLabels();
+        infoBox.innerHTML = '';
+      }
+    }
+
+    function clearLine() {
+      if (currentLine) {
+        currentLine.setMap(null);
+        currentLine = null;
+        infoBox.innerHTML = '';
+      }
+    }
+
+    function displayArea(shape) {
+      const areaMeters = google.maps.geometry.spherical.computeArea(shape.getPath());
+      const areaFeet = areaMeters * 10.7639;
+      const contentString = `
+        <b>Area:</b><br>
+        ${areaMeters.toFixed(2)} square meters<br>
+        ${areaFeet.toFixed(2)} square feet
+      `;
+      infoBox.innerHTML = contentString;
+    }
+
+    function displayLength(line) {
+      const path = line.getPath();
+      if (path.getLength() < 2) return;
+
+      let lengthMeters = 0;
+      for (let i = 1; i < path.getLength(); i++) {
+        lengthMeters += google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i - 1), path.getAt(i));
+      }
+      const lengthFeet = lengthMeters * 3.28084;
+      const contentString = `
+        <b>Length:</b><br>
+        ${lengthMeters.toFixed(2)} meters<br>
+        ${lengthFeet.toFixed(2)} feet
+      `;
+      infoBox.innerHTML = contentString;
+    }
+
+    function clearGridLines() {
+      for (let i = 0; i < gridLines.length; i++) {
+        gridLines[i].setMap(null);
+      }
+      gridLines = [];
+    }
+
+    function clearGridLabels() {
+      for (let i = 0; i < gridLabels.length; i++) {
+        gridLabels[i].setMap(null);
+      }
+      gridLabels = [];
+    }
+
+    function drawGridLines(shape) {
+      const bounds = new google.maps.LatLngBounds();
+      shape.getPath().forEach(function(latlng) {
+        bounds.extend(latlng);
+      });
+
+      const ne = bounds.getNorthEast();
+      const sw = bounds.getSouthWest();
+
+      const step = 0.000558; // Approximately 62 meters
+      let startLat = Math.floor(sw.lat() / step) * step;
+      let endLat = Math.ceil(ne.lat() / step) * step;
+      let startLng = Math.floor(sw.lng() / step) * step;
+      let endLng = Math.ceil(ne.lng() / step) * step;
+
+      let labelCount = 1;
+
+      // Draw horizontal and vertical grid lines
+      for (let lat = startLat; lat <= endLat; lat += step) {
+        for (let lng = startLng; lng <= endLng; lng += step) {
+          const squarePath = [
+            { lat: lat, lng: lng },
+            { lat: lat + step, lng: lng },
+            { lat: lat + step, lng: lng + step },
+            { lat: lat, lng: lng + step },
+            { lat: lat, lng: lng }
+          ];
+          const clippedPath = clipPathToPolygon(squarePath, shape);
+          if (clippedPath.length > 0) {
+            drawPolygon(clippedPath);
+            placeLabel(lat + step / 2, lng + step / 2, labelCount++);
+          }
+        }
+      }
+    }
+
+    function clipPathToPolygon(path, polygon) {
+      const clippedPath = [];
+      const polygonBounds = new google.maps.LatLngBounds();
+      polygon.getPath().forEach(function(latlng) {
+        polygonBounds.extend(latlng);
+      });
+
+      for (let i = 0; i < path.length - 1; i++) {
+        const p1 = new google.maps.LatLng(path[i].lat, path[i].lng);
+        const p2 = new google.maps.LatLng(path[i + 1].lat, path[i + 1].lng);
+        const clippedSegment = clipLineSegmentToPolygon(p1, p2, polygon);
+        if (clippedSegment.length > 0) {
+          clippedPath.push(...clippedSegment);
+        }
+      }
+
+      return clippedPath;
+    }
+
+    function clipLineSegmentToPolygon(p1, p2, polygon) {
+      const path = polygon.getPath();
+      let intersectionPoints = [];
+
+      for (let i = 0; i < path.getLength(); i++) {
+        const p3 = path.getAt(i);
+        const p4 = path.getAt((i + 1) % path.getLength());
+        const intersection = findIntersection(p1, p2, p3, p4);
+        if (intersection) {
+          intersectionPoints.push(intersection);
+        }
+      }
+
+      intersectionPoints = intersectionPoints.filter(point => isPointOnLineSegment(point, p1, p2));
+
+      if (intersectionPoints.length === 0) {
+        if (google.maps.geometry.poly.containsLocation(p1, polygon) && google.maps.geometry.poly.containsLocation(p2, polygon)) {
+          return [p1, p2];
+        } else {
+          return [];
+        }
+      } else if (intersectionPoints.length === 1) {
+        if (google.maps.geometry.poly.containsLocation(p1, polygon)) {
+          return [p1, intersectionPoints[0]];
+        } else {
+          return [intersectionPoints[0], p2];
+        }
+      } else if (intersectionPoints.length === 2) {
+        intersectionPoints.sort((a, b) => google.maps.geometry.spherical.computeDistanceBetween(p1, a) - google.maps.geometry.spherical.computeDistanceBetween(p1, b));
+        return [intersectionPoints[0], intersectionPoints[1]];
+      } else {
+        return [];
+      }
+    }
+
+    function findIntersection(p1, p2, p3, p4) {
+      const d = (p1.lat() - p2.lat()) * (p3.lng() - p4.lng()) - (p1.lng() - p2.lng()) * (p3.lat() - p4.lat());
+      if (d === 0) return null;
+
+      const xi = ((p3.lng() - p4.lng()) * (p1.lat() * p2.lng() - p1.lng() * p2.lat()) - (p1.lng() - p2.lng()) * (p3.lat() * p4.lng() - p3.lng() * p4.lat())) / d;
+      const yi = ((p3.lat() - p4.lat()) * (p1.lat() * p2.lng() - p1.lng() * p2.lat()) - (p1.lat() - p2.lat()) * (p3.lat() * p4.lng() - p3.lng() * p4.lat())) / d;
+
+      const intersection = new google.maps.LatLng(yi, xi);
+
+      if (isPointOnLineSegment(intersection, p1, p2) && isPointOnLineSegment(intersection, p3, p4)) {
+        return intersection;
+      }
+
+      return null;
+    }
+
+    function isPointOnLineSegment(point, p1, p2) {
+      const minLat = Math.min(p1.lat(), p2.lat());
+      const maxLat = Math.max(p1.lat(), p2.lat());
+      const minLng = Math.min(p1.lng(), p2.lng());
+      const maxLng = Math.max(p1.lng(), p2.lng());
+
+      return point.lat() >= minLat && point.lat() <= maxLat && point.lng() >= minLng && point.lng() <= maxLng;
+    }
+
+    function drawPolygon(path) {
+      const polygon = new google.maps.Polygon({
+        paths: path,
+        strokeColor: '#FF0000',
+        strokeOpacity: 0.5,
+        strokeWeight: 1,
+        fillOpacity: 0,
+        map: map
+      });
+      gridLines.push(polygon);
+    }
+
+    function placeLabel(lat, lng, label) {
+      const labelMarker = new google.maps.Marker({
+        position: { lat: lat, lng: lng },
+        label: { text: label.toString(), color: "#FF0000", fontSize: "12px" },
+        icon: { 
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 0 // Hide the default marker
+        },
+        map: map
+      });
+      gridLabels.push(labelMarker);
+    }
+  </script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDto-Dod8r5CE9dKSt1EktBzQElFqeJJHo&callback=initMap&libraries=drawing,geometry"></script>
+</body>
+</html>
